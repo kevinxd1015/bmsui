@@ -1,54 +1,55 @@
-# BMS Guard Desktop - 专业版电量计配置上位机
+# BMS Guard Desktop 🔋
+### Professional Gauge Configuration & Telemetry Dashboard
 
-BMS Guard Desktop 是一款专为极客和开发者设计的电池管理系统（BMS）上位机软件。它不仅能够实时监控多达 24 串电池的运行状态，还集成了“通用模型匹配算法”，支持通过四个核心参数快速适配自研 BMS 芯片的电量计逻辑。
+**BMS Guard Desktop** is a high-performance Battery Management System (BMS) host software designed for geeks and developers. It supports real-time monitoring of up to **24 series (24S)** cells and features a **Universal Model Matching Algorithm** to quickly calibrate fuel gauge logic for custom BMS hardware.
 
-## 核心功能
+---
 
-*   **📊 实时监控：** 适配蚂蚁BMS标准协议，支持总压、电流、SOC、SOH及 24 串单体电压的实时显示。
-*   **⚙️ 算法参数匹配：** 独有的参数同步功能，支持通过电芯类型、容量、电压阈值一键生成电量计算法曲线。
-*   **🛠 全平台兼容：** 基于 PySide6 (Qt) 开发，深度适配 Windows 桌面暗黑模式。
-*   **🛡 安全防御：** 实时监控 MOS 状态及 4 路温度传感器，保障桌面 DIY 项目的电源安全。
+## 🚀 Key Features
 
-## 快速开始
+- **📊 Real-time Monitoring:** Fully compatible with the Ant-BMS standard protocol. Displays total voltage, current, SOC, SOH, and precise voltage for each of the 24 cells.
+- **⚙️ Algorithmic Parameter Sync:** Exclusive "Parameter Matching" feature. Generate fuel gauge algorithm curves instantly by inputting cell type, capacity, and voltage thresholds.
+- **🛠 Multi-platform Compatibility:** Built on **PySide6 (Qt)**, featuring deep integration with Windows Dark Mode for a premium developer experience.
+- **🛡 Safety Guard:** Monitors MOSFET states and 4-channel temperature sensors to ensure maximum safety for desktop DIY power projects.
 
-### 1. 环境准备
-确保你的 Windows 环境已安装 Python 3.10+，并安装依赖：
+---
+
+## 📦 Quick Start
+
+### 1. Prerequisites
+Ensure you have **Python 3.10+** installed on your Windows environment. Install the required dependencies:
+
 ```bash
 pip install PySide6 pyserial
-```
+2. Run the Application
+Execute the following command in the project root directory:
 
-### 2. 运行程序
-在项目目录下执行：
-```bash
 python BMS_Guard.py
-```
+📡 Communication Protocol
+The software communicates with custom BMS chips via Serial (UART). It supports two main instruction sets:
 
-## 通信协议定义
+A. Telemetry Query (Ant-BMS Compatible)
+Send: 5A 5A 00 00 01 01
+Frequency: 800ms / cycle
+B. Parameter Configuration (Custom Protocol)
+When clicking "Sync" in the matching page, the following packet structure is sent:
 
-上位机通过串口与自研 BMS 芯片通信，支持两类指令集：
+Offset	Length	Definition	Description
+0-1	2	Header	Fixed: 0xA5 0xA5
+2	1	Length	Total packet length (13 bytes)
+3	1	Cell Type	0: NMC, 1: LFP, 2: LTO, 3: User
+4-7	4	Capacity	Unit: mAh (Big Endian)
+8-9	2	Full Voltage	Unit: mV (Big Endian), e.g., 4200
+10-11	2	Cut-off Voltage	Unit: mV (Big Endian), e.g., 3000
+12	1	Checksum	Low 8 bits of the sum of all preceding bytes
+🎯 Use Cases
+2S/3S Desktop DIY Projects: Fix inaccurate battery percentage displays on handheld consoles and mini PCs.
+Battery Pack Repair: Quickly read, diagnose, and reset parameters for multi-series battery packs.
+Kickstarter/Product Demos: Provides a professional visualization tool for your hardware prototype.
+🤝 Contributing
+This project is maintained by Kevinmining LLC. Contributions, issues, and feature requests are welcome!
 
-### A. 状态查询 (Query) - 兼容蚂蚁BMS格式
-*   **发送：** `5A 5A 00 00 01 01`
-*   **频率：** 800ms / 次
 
-### B. 参数配置 (Configuration) - 自定义协议
-当在“算法参数匹配”页面点击同步时，发送以下格式数据包：
-
-| 偏移量 | 长度 | 定义 | 说明 |
-| :--- | :--- | :--- | :--- |
-| 0-1 | 2 | **帧头** | 固定为 `0xA5 0xA5` |
-| 2 | 1 | **长度** | 数据包总长度 (10 字节) |
-| 3 | 1 | **电芯种类** | 0: NMC, 1: LFP, 2: LTO, 3: User |
-| 4-7 | 4 | **容量** | 单位 mAh (Big Endian) |
-| 8-9 | 2 | **满充电压** | 单位 mV (Big Endian)，如 4200 |
-| 10-11 | 2 | **截止电压** | 单位 mV (Big Endian)，如 3000 |
-| 12 | 1 | **校验和** | 前述所有字节累加和的低 8 位 |
-
-## 应用场景
-
-1.  **2S/3S 桌面 DIY 项目：** 解决掌机、微型主机等设备电量显示不准的痛点。
-2.  **多串电池组维修：** 用于快速读取和重置电池包参数。
-3.  **Kickstarter 项目演示：** 为你的硬件产品提供专业的可视化配置工具。
 
 ---
 **Author:** Kevin (BMS Guard Project)  
